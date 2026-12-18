@@ -1,0 +1,392 @@
+:root{
+  --paper:#f7f1e6;
+  --card:#fffdf8;
+  --ink:#2f2a24;
+  --ink-soft:#6b6055;
+  --line:#e3d8c6;
+  --accent:#9a5b2d;
+  --accent-soft:#f0e2d2;
+  --done:#4f7a4a;
+  --done-soft:#e3efdf;
+  --radius:18px;
+}
+
+*{box-sizing:border-box}
+
+html{-webkit-text-size-adjust:100%}
+
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:19px;
+  line-height:1.55;
+  padding:0 0 env(safe-area-inset-bottom);
+}
+
+main,header.top,footer{
+  max-width:34rem;
+  margin:0 auto;
+  padding:0 1.1rem;
+}
+
+/* ---------- header ---------- */
+
+header.top{
+  padding-top:2.4rem;
+  padding-bottom:1.3rem;
+}
+
+.eyebrow{
+  margin:0 0 .35rem;
+  font-size:.82rem;
+  font-weight:600;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--accent);
+}
+
+h1{
+  font-family:"Fraunces","Georgia",serif;
+  font-weight:700;
+  font-size:2.3rem;
+  line-height:1.12;
+  letter-spacing:-.015em;
+  margin:0 0 .6rem;
+}
+
+.today{
+  margin:0;
+  font-size:1rem;
+  font-weight:500;
+  color:var(--ink-soft);
+}
+.today b{color:var(--ink)}
+
+/* ---------- week strip ---------- */
+
+.summary{margin-bottom:1.6rem}
+
+.week{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:.3rem;
+  list-style:none;
+  margin:0;
+  padding:0;
+}
+
+.week-day{
+  text-align:center;
+  border-radius:12px;
+  padding:.5rem .1rem .45rem;
+  border:1px solid var(--line);
+  background:var(--card);
+}
+
+.wd-name{
+  display:block;
+  font-weight:700;
+  font-size:.95rem;
+}
+
+.wd-mark{
+  display:block;
+  font-size:.62rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--ink-soft);
+  margin-top:.1rem;
+}
+
+.week-day.on{
+  background:var(--accent-soft);
+  border-color:#e0c7ac;
+}
+.week-day.on .wd-mark{color:var(--accent);font-weight:600}
+
+.week-day.is-today{
+  outline:2.5px solid var(--accent);
+  outline-offset:1px;
+}
+
+.summary-note{
+  margin:.8rem .15rem 0;
+  font-size:.95rem;
+  color:var(--ink-soft);
+}
+
+/* ---------- day cards ---------- */
+
+.card{
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  margin:0 0 1rem;
+  overflow:hidden;
+}
+
+.card.is-today{
+  border-color:#dcb894;
+  box-shadow:0 2px 0 #ead9c3;
+}
+
+.card > summary{
+  list-style:none;
+  cursor:pointer;
+  padding:1rem 1.1rem;
+  display:flex;
+  align-items:center;
+  gap:.8rem;
+  min-height:64px;
+}
+.card > summary::-webkit-details-marker{display:none}
+
+.sum-text{flex:1 1 auto;min-width:0}
+
+.day-name{
+  font-family:"Fraunces","Georgia",serif;
+  font-weight:700;
+  font-size:1.45rem;
+  line-height:1.2;
+  margin:0;
+}
+
+.day-sub{
+  margin:.15rem 0 0;
+  font-size:.92rem;
+  color:var(--ink-soft);
+}
+
+.badge{
+  flex:0 0 auto;
+  font-size:.72rem;
+  font-weight:700;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  color:#fff;
+  background:var(--accent);
+  border-radius:999px;
+  padding:.28rem .6rem;
+}
+
+.chev{
+  flex:0 0 auto;
+  width:1.5rem;height:1.5rem;
+  color:var(--ink-soft);
+  transition:transform .18s ease;
+}
+.card[open] .chev{transform:rotate(180deg)}
+
+.card-body{
+  padding:0 1.1rem 1.1rem;
+  border-top:1px solid var(--line);
+}
+
+/* ---------- exercise rows ---------- */
+
+ol.ex{
+  list-style:none;
+  margin:0;
+  padding:0;
+  counter-reset:ex;
+}
+
+ol.ex > li{
+  counter-increment:ex;
+  padding:.95rem 0;
+  border-bottom:1px dashed var(--line);
+}
+ol.ex > li:last-child{border-bottom:none;padding-bottom:.2rem}
+
+.ex-head{display:flex;gap:.65rem;align-items:baseline}
+
+.ex-num{
+  flex:0 0 1.65rem;
+  font-family:"Fraunces","Georgia",serif;
+  font-weight:700;
+  font-size:1.05rem;
+  color:var(--accent);
+}
+
+.ex-name{
+  font-weight:700;
+  font-size:1.12rem;
+  line-height:1.3;
+  margin:0;
+}
+
+.ex-detail{
+  margin:.15rem 0 0 2.3rem;
+  font-size:1rem;
+  color:var(--ink-soft);
+}
+
+.ex-reps{
+  display:inline-block;
+  margin-left:2.3rem;
+  margin-top:.3rem;
+  font-size:.86rem;
+  font-weight:600;
+  letter-spacing:.04em;
+  color:var(--accent);
+  background:var(--accent-soft);
+  border-radius:999px;
+  padding:.15rem .6rem;
+}
+
+/* set boxes */
+
+.sets{
+  display:flex;
+  gap:.5rem;
+  margin:.7rem 0 0 2.3rem;
+  flex-wrap:wrap;
+}
+
+.set{
+  display:inline-flex;
+  align-items:center;
+  gap:.45rem;
+  min-height:52px;
+  min-width:96px;
+  padding:.35rem .85rem .35rem .6rem;
+  border:1.5px solid var(--line);
+  border-radius:14px;
+  background:#fff;
+  font-size:1rem;
+  font-weight:600;
+  color:var(--ink-soft);
+  cursor:pointer;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+
+.set input{
+  position:absolute;
+  opacity:0;
+  width:0;height:0;
+}
+
+.box{
+  flex:0 0 auto;
+  width:28px;height:28px;
+  border:2px solid #c9bda9;
+  border-radius:8px;
+  background:#fff;
+  display:grid;
+  place-items:center;
+  color:#fff;
+}
+.box svg{width:20px;height:20px;opacity:0;transition:opacity .12s ease}
+
+.set.on{
+  background:var(--done-soft);
+  border-color:#b4cfae;
+  color:var(--done);
+}
+.set.on .box{
+  background:var(--done);
+  border-color:var(--done);
+}
+.set.on .box svg{opacity:1}
+
+.set:focus-within{
+  outline:3px solid var(--accent);
+  outline-offset:2px;
+}
+
+li.ex-done .ex-name{color:var(--done)}
+
+/* progress */
+
+.progress{
+  display:flex;
+  align-items:center;
+  gap:.6rem;
+  padding:.85rem 0 .1rem;
+  font-size:.95rem;
+  font-weight:600;
+  color:var(--ink-soft);
+}
+.bar{
+  flex:1 1 auto;
+  height:10px;
+  border-radius:999px;
+  background:var(--accent-soft);
+  overflow:hidden;
+}
+.bar i{
+  display:block;
+  height:100%;
+  width:0;
+  background:var(--done);
+  border-radius:999px;
+  transition:width .22s ease;
+}
+.progress.full{color:var(--done)}
+
+.day-clear{
+  display:inline-block;
+  margin-top:1rem;
+  background:none;
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  color:var(--ink-soft);
+  font:inherit;
+  font-size:.92rem;
+  font-weight:600;
+  padding:.6rem 1rem;
+  min-height:48px;
+  cursor:pointer;
+}
+
+/* ---------- noscript plain list ---------- */
+
+ol.plain{
+  margin:.6rem 0 0;
+  padding-left:1.3rem;
+}
+ol.plain li{padding:.42rem 0;line-height:1.45}
+.card.open{padding:1.1rem}
+.card.open .day-name{margin-bottom:.1rem}
+
+/* ---------- footer ---------- */
+
+footer{
+  padding-top:.6rem;
+  padding-bottom:2.6rem;
+  text-align:center;
+}
+
+.note{
+  margin:0 0 1.2rem;
+  font-size:.95rem;
+  color:var(--ink-soft);
+  font-style:italic;
+}
+
+.reset{
+  background:none;
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  color:var(--ink-soft);
+  font:inherit;
+  font-size:.92rem;
+  font-weight:600;
+  padding:.7rem 1.1rem;
+  min-height:48px;
+  cursor:pointer;
+}
+
+.reset-line{margin:0}
+
+@media (min-width:520px){
+  body{font-size:20px}
+  h1{font-size:2.8rem}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important}
+}

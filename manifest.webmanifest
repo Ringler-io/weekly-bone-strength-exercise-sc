@@ -1,0 +1,12 @@
+{
+  "name": "Weekly Bone Strength Exercise Schedule",
+  "short_name": "Bone Strength",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#f7f1e6",
+  "theme_color": "#f7f1e6",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

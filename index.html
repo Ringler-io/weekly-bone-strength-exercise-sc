@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Weekly Bone Strength Exercise Schedule</title>
+<meta name="description" content="A simple weekly exercise schedule for bone strength — Monday, Tuesday, Thursday and Saturday, three sets of each exercise, with a tick list for every day.">
+<meta name="theme-color" content="#f7f1e6">
+<meta property="og:title" content="Weekly Bone Strength Exercise Schedule">
+<meta property="og:description" content="Monday, Tuesday, Thursday, Saturday — nine exercises, three sets each, with a tick list.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="images/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="images/share.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="images/icon.png" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="top">
+  <p class="eyebrow">My weekly plan</p>
+  <h1>Bone Strength<br>Exercise Schedule</h1>
+  <p class="today" id="today">&nbsp;</p>
+</header>
+
+<main>
+
+  <section class="summary" aria-label="Week at a glance">
+    <ol class="week" id="week">
+      <li class="week-day off"><span class="wd-name">Sun</span><span class="wd-mark">rest</span></li>
+      <li class="week-day on"><span class="wd-name">Mon</span><span class="wd-mark">work</span></li>
+      <li class="week-day on"><span class="wd-name">Tue</span><span class="wd-mark">work</span></li>
+      <li class="week-day off"><span class="wd-name">Wed</span><span class="wd-mark">rest</span></li>
+      <li class="week-day on"><span class="wd-name">Thu</span><span class="wd-mark">work</span></li>
+      <li class="week-day off"><span class="wd-name">Fri</span><span class="wd-mark">rest</span></li>
+      <li class="week-day on"><span class="wd-name">Sat</span><span class="wd-mark">work</span></li>
+    </ol>
+    <p class="summary-note">3 sets of every exercise · tick each set as you finish it</p>
+  </section>
+
+  <div id="days"></div>
+
+  <noscript>
+    <section class="card open">
+      <h2 class="day-name">Monday · Tuesday · Thursday · Saturday</h2>
+      <p class="day-sub">3 sets of each · 10 reps unless noted</p>
+      <ol class="plain">
+        <li><b>Squat</b> — with resistance at the thighs · 10 reps</li>
+        <li><b>Single leg heel raise</b> — 5&nbsp;lb weight in the same-side hand · 10 reps</li>
+        <li><b>Standing tricep extension</b> — with resistance · 10 reps</li>
+        <li><b>Shoulder overhead press in flexion</b> — dumbbells, 5&nbsp;lb · 10 reps</li>
+        <li><b>Shoulder abduction</b> — dumbbells, palms down, 5&nbsp;lb · 10 reps</li>
+        <li><b>Push-up on a table</b> · 10 reps</li>
+        <li><b>Sidestepping</b> — with resistance at the ankles · 30 reps</li>
+        <li><b>Scaption</b> — dumbbells, 5&nbsp;lb · 10 reps</li>
+        <li><b>Standing high row</b> — with resistance · 10 reps</li>
+      </ol>
+    </section>
+  </noscript>
+
+</main>
+
+<footer>
+  <p class="note">These exercises come from my own plan.</p>
+  <p class="reset-line"><button type="button" id="resetWeek" class="reset">Clear all ticks for this week</button></p>
+</footer>
+
+<script src="js/app.js"></script>
+</body>
+</html>
