@@ -1,7 +1,7 @@
 /* Keeps a copy of the page on the phone so it still opens with no signal.
    Network first when there is a connection, saved copy when there isn't. */
 
-var CACHE = 'bone-strength-v2';
+var CACHE = 'bone-strength-v3';
 var ASSETS = [
   './',
   'index.html',

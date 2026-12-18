@@ -100,6 +100,8 @@
 
   var TICKS_KEY = 'bone-strength-ticks-v2';
   var TICKS_BAK = 'bone-strength-ticks-v2-backup';
+  var OLD_TICKS_KEY = 'bone-strength-ticks-v1';
+  var OLD_TICKS_BAK = 'bone-strength-ticks-v1-backup';
   var HIST_KEY = 'bone-strength-history-v1';
   var HIST_BAK = 'bone-strength-history-v1-backup';
 
@@ -131,12 +133,35 @@
   var savedTicks = readJSON([TICKS_KEY, TICKS_BAK]);
   if (savedTicks && savedTicks.week === WEEK && savedTicks.ticks) {
     state.ticks = savedTicks.ticks;
+  } else if (!savedTicks) {
+    // One-time carry-over: read the previous version's key and bring this
+    // week's ticks across. Anything from an older week is left behind.
+    var old = readJSON([OLD_TICKS_KEY, OLD_TICKS_BAK]);
+    if (old) {
+      var oldTicks = null;
+      if (old.ticks && typeof old.ticks === 'object' && (!old.week || old.week === WEEK)) {
+        oldTicks = old.ticks;
+      } else if (!old.ticks && !old.week) {
+        oldTicks = old; // previous version stored the tick map on its own
+      }
+      if (oldTicks) {
+        var carried = {};
+        for (var ok in oldTicks) {
+          if (/^\d+-\d+-\d+$/.test(ok) && oldTicks[ok]) carried[ok] = true;
+        }
+        state.ticks = carried;
+      }
+    }
   }
 
   function saveTicks() {
     state.week = WEEK;
     writeJSON([TICKS_KEY, TICKS_BAK], state);
   }
+
+  // Save the carried-over ticks under the new key straight away so the old
+  // key is never read again, and so later clears stick.
+  if (Object.keys(state.ticks).length) saveTicks();
 
   /* ---------- completed-day history ---------- */
 
@@ -380,8 +405,9 @@
     clearKeys(null);
   });
 
-  // Make sure a finished day that was ticked before this update, or whose
-  // record somehow went missing, is still recorded.
+  // Make sure a finished day that was ticked before this update (including
+  // ticks carried over from the previous version's key), or whose record
+  // somehow went missing, is still recorded.
   WORKOUT_DAYS.forEach(function (day) { syncRecord(day); });
 
   refresh();
