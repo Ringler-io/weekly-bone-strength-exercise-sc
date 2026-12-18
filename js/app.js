@@ -1,5 +1,8 @@
 /* Weekly Bone Strength Exercise Schedule
-   Ticks are kept on this phone and start fresh each Monday. */
+   Ticks for the current week are kept on this phone and start fresh each Monday.
+   Every finished day is also saved as a dated record in a history list that
+   is kept from week to week. Everything is stored on the phone itself, so it
+   works with no signal, and every tap is written straight away. */
 
 (function () {
   'use strict';
@@ -21,13 +24,14 @@
 
   // Monday, Tuesday, Thursday, Saturday  (0 = Sunday)
   var WORKOUT_DAYS = [
-    { dow: 1, name: 'Monday' },
-    { dow: 2, name: 'Tuesday' },
-    { dow: 4, name: 'Thursday' },
-    { dow: 6, name: 'Saturday' }
+    { dow: 1, name: 'Monday', offset: 0 },
+    { dow: 2, name: 'Tuesday', offset: 1 },
+    { dow: 4, name: 'Thursday', offset: 3 },
+    { dow: 6, name: 'Saturday', offset: 5 }
   ];
 
   var TOTAL = EXERCISES.length * SETS;
+  var DAY_MS = 86400000;
 
   /* ---------- today, in the owner's time zone ---------- */
 
@@ -50,33 +54,137 @@
     };
   }
 
-  var today = todayInZone();
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
 
-  function weekId(t) {
-    var utc = Date.UTC(t.y, t.m - 1, t.d);
-    var back = (t.dow + 6) % 7; // days since Monday
-    var mon = new Date(utc - back * 86400000);
-    var p = function (n) { return (n < 10 ? '0' : '') + n; };
-    return mon.getUTCFullYear() + '-' + p(mon.getUTCMonth() + 1) + '-' + p(mon.getUTCDate());
+  function ymdUTC(ms) {
+    var dt = new Date(ms);
+    return dt.getUTCFullYear() + '-' + pad(dt.getUTCMonth() + 1) + '-' + pad(dt.getUTCDate());
   }
 
-  var WEEK = weekId(today);
+  var today = todayInZone();
+  var todayMs = Date.UTC(today.y, today.m - 1, today.d);
+  var mondayMs = todayMs - ((today.dow + 6) % 7) * DAY_MS; // days since Monday
+  var WEEK = ymdUTC(mondayMs);
 
-  /* ---------- saved ticks ---------- */
+  // the calendar date (YYYY-MM-DD) of a workout day in the current week
+  function dateForDay(day) {
+    return ymdUTC(mondayMs + day.offset * DAY_MS);
+  }
 
-  var KEY = 'bone-strength-ticks-v1';
+  /* ---------- storage (on this phone, works offline) ---------- */
+
+  // Each value is written under a main key and a backup key, and read back to
+  // confirm it landed. If one key is ever lost or damaged the other is used.
+  function storeGet(k) {
+    try { return window.localStorage.getItem(k); } catch (e) { return null; }
+  }
+
+  function storeSet(k, v) {
+    try {
+      window.localStorage.setItem(k, v);
+      return storeGet(k) === v;
+    } catch (e) { return false; }
+  }
+
+  function storageAvailable() {
+    try {
+      var probe = '__bone_probe__';
+      window.localStorage.setItem(probe, '1');
+      var ok = window.localStorage.getItem(probe) === '1';
+      window.localStorage.removeItem(probe);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  var CAN_STORE = storageAvailable();
+
+  var TICKS_KEY = 'bone-strength-ticks-v2';
+  var TICKS_BAK = 'bone-strength-ticks-v2-backup';
+  var HIST_KEY = 'bone-strength-history-v1';
+  var HIST_BAK = 'bone-strength-history-v1-backup';
+
+  function readJSON(keys) {
+    for (var i = 0; i < keys.length; i++) {
+      var raw = storeGet(keys[i]);
+      if (!raw) continue;
+      try {
+        var v = JSON.parse(raw);
+        if (v && typeof v === 'object') return v;
+      } catch (e) { /* damaged copy — try the next one */ }
+    }
+    return null;
+  }
+
+  function writeJSON(keys, value) {
+    var text = JSON.stringify(value);
+    var ok = false;
+    for (var i = 0; i < keys.length; i++) {
+      if (storeSet(keys[i], text)) ok = true;
+    }
+    return ok;
+  }
+
+  /* ---------- saved ticks for this week ---------- */
+
   var state = { week: WEEK, ticks: {} };
 
-  try {
-    var raw = window.localStorage.getItem(KEY);
-    if (raw) {
-      var saved = JSON.parse(raw);
-      if (saved && saved.week === WEEK && saved.ticks) state.ticks = saved.ticks;
-    }
-  } catch (e) { /* private browsing — ticks just won't be remembered */ }
+  var savedTicks = readJSON([TICKS_KEY, TICKS_BAK]);
+  if (savedTicks && savedTicks.week === WEEK && savedTicks.ticks) {
+    state.ticks = savedTicks.ticks;
+  }
 
-  function save() {
-    try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  function saveTicks() {
+    state.week = WEEK;
+    writeJSON([TICKS_KEY, TICKS_BAK], state);
+  }
+
+  /* ---------- completed-day history ---------- */
+
+  // { 'YYYY-MM-DD': { date, dow, day, at } }
+  var history = readJSON([HIST_KEY, HIST_BAK]) || {};
+  if (Array.isArray(history)) history = {};
+
+  // keep only well-formed records
+  (function cleanHistory() {
+    for (var k in history) {
+      var r = history[k];
+      if (!r || typeof r.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) delete history[k];
+    }
+  })();
+
+  function saveHistory() {
+    writeJSON([HIST_KEY, HIST_BAK], history);
+  }
+
+  function isDayComplete(dow) {
+    for (var xi = 0; xi < EXERCISES.length; xi++) {
+      for (var s = 1; s <= SETS; s++) {
+        if (!state.ticks[dow + '-' + xi + '-' + s]) return false;
+      }
+    }
+    return true;
+  }
+
+  // Called after any tick changes: a fully ticked day becomes a dated record,
+  // and a day that is no longer fully ticked loses its record.
+  function syncRecord(day) {
+    var date = dateForDay(day);
+    var complete = isDayComplete(day.dow);
+    var had = Object.prototype.hasOwnProperty.call(history, date);
+    if (complete && !had) {
+      history[date] = {
+        date: date,
+        dow: day.dow,
+        day: day.name,
+        at: new Date().toISOString()
+      };
+      saveHistory();
+      renderHistory();
+    } else if (!complete && had) {
+      delete history[date];
+      saveHistory();
+      renderHistory();
+    }
   }
 
   /* ---------- build the page ---------- */
@@ -148,6 +256,56 @@
 
   host.innerHTML = html;
 
+  /* ---------- history list ---------- */
+
+  var historyEmpty = document.getElementById('historyEmpty');
+  var historyList = document.getElementById('historyList');
+
+  var monthFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'long', year: 'numeric' });
+  var dateFmt = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric' });
+  var DOW_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  function dateToMs(dateStr) {
+    var p = dateStr.split('-');
+    return Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+  }
+
+  function renderHistory() {
+    var records = [];
+    for (var k in history) {
+      var r = history[k];
+      if (r && r.date) records.push(r);
+    }
+    records.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+
+    if (!records.length) {
+      historyEmpty.hidden = false;
+      historyList.innerHTML = '';
+      return;
+    }
+    historyEmpty.hidden = true;
+
+    var out = '';
+    var currentMonth = '';
+    records.forEach(function (r) {
+      var ms = dateToMs(r.date);
+      var monthName = monthFmt.format(new Date(ms));
+      var dayName = DOW_NAMES[new Date(ms).getUTCDay()];
+      if (monthName !== currentMonth) {
+        if (currentMonth) out += '</ul></div>';
+        currentMonth = monthName;
+        out += '<div class="hist-month"><h3 class="hist-month-name">' + esc(monthName) + '</h3><ul class="hist-list">';
+      }
+      out += '<li class="hist-item">' +
+        '<span class="hist-check">' + CHECK + '</span>' +
+        '<span class="hist-day">' + esc(dayName) + '</span>' +
+        '<span class="hist-date">' + esc(dateFmt.format(new Date(ms))) + '</span>' +
+        '</li>';
+    });
+    out += '</ul></div>';
+    historyList.innerHTML = out;
+  }
+
   /* ---------- wire it up ---------- */
 
   var boxes = host.querySelectorAll('input[type="checkbox"]');
@@ -167,24 +325,32 @@
       var pct = Math.round((done / TOTAL) * 100);
       var prog = card.querySelector('[data-prog="' + di + '"]');
       prog.classList.toggle('full', done === TOTAL);
-      prog.querySelector('.pct').textContent = done === TOTAL ? 'All done' : pct + '%';
+      prog.querySelector('.pct').textContent = done === TOTAL ? 'All done · saved' : pct + '%';
       prog.querySelector('.bar i').style.width = pct + '%';
       card.querySelector('[data-count="' + di + '"]').textContent = done + ' of ' + TOTAL;
     });
   }
 
+  function dayByDow(dow) {
+    for (var i = 0; i < WORKOUT_DAYS.length; i++) {
+      if (WORKOUT_DAYS[i].dow === dow) return WORKOUT_DAYS[i];
+    }
+    return null;
+  }
+
   for (var i = 0; i < boxes.length; i++) {
     (function (box) {
       var key = box.getAttribute('data-key');
+      var dow = parseInt(key, 10);
       box.checked = !!state.ticks[key];
       box.parentNode.classList.toggle('on', box.checked);
       box.addEventListener('change', function () {
         if (box.checked) state.ticks[key] = true;
         else delete state.ticks[key];
         box.parentNode.classList.toggle('on', box.checked);
-        state.week = WEEK;
-        save();
+        saveTicks();               // written immediately, no signal needed
         refresh();
+        syncRecord(dayByDow(dow));
       });
     })(boxes[i]);
   }
@@ -193,13 +359,15 @@
     for (var k in state.ticks) {
       if (dow === null || k.indexOf(dow + '-') === 0) delete state.ticks[k];
     }
-    state.week = WEEK;
-    save();
+    saveTicks();
     for (var j = 0; j < boxes.length; j++) {
       boxes[j].checked = !!state.ticks[boxes[j].getAttribute('data-key')];
       boxes[j].parentNode.classList.toggle('on', boxes[j].checked);
     }
     refresh();
+    WORKOUT_DAYS.forEach(function (day) {
+      if (dow === null || day.dow === dow) syncRecord(day);
+    });
   }
 
   host.addEventListener('click', function (e) {
@@ -212,7 +380,17 @@
     clearKeys(null);
   });
 
+  // Make sure a finished day that was ticked before this update, or whose
+  // record somehow went missing, is still recorded.
+  WORKOUT_DAYS.forEach(function (day) { syncRecord(day); });
+
   refresh();
+  renderHistory();
+
+  if (!CAN_STORE) {
+    var warn = document.getElementById('storageWarn');
+    if (warn) warn.hidden = false;
+  }
 
   /* ---------- today line + week strip ---------- */
 
@@ -227,4 +405,12 @@
 
   var strip = document.getElementById('week').children;
   if (strip[today.dow]) strip[today.dow].classList.add('is-today');
+
+  /* ---------- offline copy of the page (service worker) ---------- */
+
+  if ('serviceWorker' in navigator && /^https?:$/.test(window.location.protocol)) {
+    try {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    } catch (e) { /* not supported — the page still works */ }
+  }
 })();

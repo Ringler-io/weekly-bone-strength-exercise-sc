@@ -9,11 +9,15 @@
 <meta property="og:title" content="Weekly Bone Strength Exercise Schedule">
 <meta property="og:description" content="Monday, Tuesday, Thursday, Saturday — nine exercises, three sets each, with a tick list.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="images/share.png">
+<meta property="og:image" content="https://weekly-bone-strength-exercise-sc.idelbug.com/images/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Bone Strength Exercise Schedule — my weekly plan, Monday, Tuesday, Thursday and Saturday">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="images/share.png">
+<meta name="twitter:image" content="https://weekly-bone-strength-exercise-sc.idelbug.com/images/share.png">
+<meta name="twitter:image:alt" content="Bone Strength Exercise Schedule — my weekly plan, Monday, Tuesday, Thursday and Saturday">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="images/icon.png" type="image/svg+xml">
+<link rel="icon" href="images/icon.png" type="image/png">
 <link rel="apple-touch-icon" href="images/icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -45,6 +49,12 @@
 
   <div id="days"></div>
 
+  <section class="history" aria-labelledby="historyTitle">
+    <h2 id="historyTitle">Completed days</h2>
+    <p class="history-empty" id="historyEmpty">No finished days yet. When all sets for a day are ticked, that day is saved here with its date.</p>
+    <div id="historyList"></div>
+  </section>
+
   <noscript>
     <section class="card open">
       <h2 class="day-name">Monday · Tuesday · Thursday · Saturday</h2>
@@ -68,6 +78,7 @@
 <footer>
   <p class="note">These exercises come from my own plan.</p>
   <p class="reset-line"><button type="button" id="resetWeek" class="reset">Clear all ticks for this week</button></p>
+  <p class="storage-warn" id="storageWarn" hidden>This browser is not letting the page save ticks. Please turn off private browsing so your ticks and history are kept.</p>
 </footer>
 
 <script src="js/app.js"></script>
